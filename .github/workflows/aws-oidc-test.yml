@@ -9,7 +9,24 @@ permissions:
   id-token: write
   contents: read
 
+jobs:name: AWS OIDC Debug
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  id-token: write
+  contents: read
+
 jobs:
+  debug:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Debug OIDC token
+        uses: github/actions-oidc-debugger@main
   test-oidc:
     runs-on: ubuntu-latest
 
