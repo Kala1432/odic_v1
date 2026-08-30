@@ -1,4 +1,4 @@
-name: Build and Push Docker Image
+name: Build and Push Docker Images
 
 on:
   push:
@@ -12,6 +12,7 @@ permissions:
 env:
   AWS_REGION: eu-north-1
   ECR_REPOSITORY: odic-v1
+  ECR_REGISTRY: 089685042423.dkr.ecr.eu-north-1.amazonaws.com
 
 jobs:
   build-and-push:
@@ -30,16 +31,26 @@ jobs:
       - name: Login to Amazon ECR
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Build Docker image
+      - name: Build frontend image
         run: |
-          docker build -t $ECR_REPOSITORY:${{ github.sha }} .
+          docker build \
+            -f frontend/Dockerfile \
+            -t $ECR_REGISTRY/$ECR_REPOSITORY:frontend-${{ github.sha }} \
+            frontend
 
-      - name: Tag Docker image
-        run: |
-          docker tag $ECR_REPOSITORY:${{ github.sha }} \
-            089685042423.dkr.ecr.eu-north-1.amazonaws.com/$ECR_REPOSITORY:${{ github.sha }}
-
-      - name: Push Docker image
+      - name: Push frontend image
         run: |
           docker push \
-            089685042423.dkr.ecr.eu-north-1.amazonaws.com/$ECR_REPOSITORY:${{ github.sha }}
+            $ECR_REGISTRY/$ECR_REPOSITORY:frontend-${{ github.sha }}
+
+      - name: Build backend image
+        run: |
+          docker build \
+            -f backend/Dockerfile \
+            -t $ECR_REGISTRY/$ECR_REPOSITORY:backend-${{ github.sha }} \
+            backend
+
+      - name: Push backend image
+        run: |
+          docker push \
+            $ECR_REGISTRY/$ECR_REPOSITORY:backend-${{ github.sha }}
